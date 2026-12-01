@@ -1,0 +1,59 @@
+# Default configuration for change-voice pipeline.
+# Override any field via a custom YAML file or CLI flags.
+
+asr:
+  model: "large-v3"
+  cpu_model: "small"
+  compute_type: "float16"
+  cpu_compute_type: "int8"
+  language: "vi"
+  beam_size: 5
+  vad_filter: true
+  condition_on_previous_text: false
+  initial_prompt: "xác suất, biến cố, tiên đề, tập con, tập mẹ, hợp rời, không âm, tính đơn điệu"
+  asr_on_vocals: true
+
+segment:
+  min_seg_s: 4.0
+  max_seg_s: 15.0
+  pause_split_s: 0.35
+
+normalize:
+  dict_path: "config/normalize_vi_math.yaml"
+
+tts:
+  voice: "Hải Đăng"
+  ref_audio: null
+  temperature: 0.7
+  top_k: 25
+  top_p: 0.95
+  repetition_penalty: 1.2
+  apply_watermark: false
+  batch_size: 16
+  max_retries: 2
+  dur_ratio_min: 0.5
+  dur_ratio_max: 2.0
+  trim_silence_db: -45.0
+
+timing:
+  max_stretch: 1.15
+  min_gap_s: 0.12
+  warn_shift_s: 0.5
+  warn_ratio: 1.10
+
+mix:
+  sample_rate: 48000
+  target_lufs: -16.0
+  true_peak_db: -1.0
+  bg_gain_db: -6.0
+  duck_db: -6.0
+  fade_ms: 80.0
+
+video:
+  freeze_max_s: 2.0
+  crf: 18
+  audio_bitrate: "192k"
+  preset: "medium"
+
+separate:
+  model: "htdemucs"

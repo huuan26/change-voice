@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local data and scratch outputs
+data/
+work/
+output/
+*.wav
+*.mp3
+*.mp4
+*.mkv
+*.mov
+.DS_Store
+Thumbs.db

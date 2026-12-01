@@ -1,0 +1,56 @@
+# Vietnamese math and symbol normalization dictionary for VieNeu-TTS.
+# Applied only to the text passed into TTS; transcript.srt stays untouched.
+# Rules are evaluated in order: patterns -> words -> letters.
+
+patterns:
+  - match: 'P\(\s*([A-Z])\s*\|\s*([A-Z])\s*\)'
+    repl: 'xác suất của \1 với điều kiện \2'
+  - match: 'P\(\s*([A-Z])\s*\)'
+    repl: 'pê của \1'
+  - match: '([A-Z])\s*\\setminus\s*([A-Z])'
+    repl: '\1 trừ \2'
+  - match: '([A-Z])\s*\\\s*([A-Z])'
+    repl: '\1 trừ \2'
+  - match: '>=|≥'
+    repl: ' lớn hơn hoặc bằng '
+  - match: '<=|≤'
+    repl: ' nhỏ hơn hoặc bằng '
+  - match: '!='
+    repl: ' khác '
+  - match: '≠'
+    repl: ' khác '
+  - match: '⊆'
+    repl: ' là tập con của '
+  - match: '⊔'
+    repl: ' hợp rời '
+  - match: '∪'
+    repl: ' hợp '
+  - match: '∩'
+    repl: ' giao '
+  - match: 'Ω'
+    repl: 'ô mê ga'
+
+words: {}
+
+# Standalone single-letter mathematical variables (word-boundary matched).
+# Refine after listening to the spike samples for the chosen voice.
+letters:
+  A: "a"
+  B: "bê"
+  C: "xê"
+  D: "đê"
+  E: "e"
+  F: "ép"
+  G: "gờ"
+  H: "hát"
+  K: "ca"
+  M: "em mờ"
+  N: "en nờ"
+  P: "pê"
+  Q: "quy"
+  R: "e rờ"
+  S: "ét"
+  T: "tê"
+  X: "ích"
+  Y: "i"
+  Z: "dét"
