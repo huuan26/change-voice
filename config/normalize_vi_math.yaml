@@ -30,7 +30,11 @@ patterns:
   - match: 'Ω'
     repl: 'ô mê ga'
 
-words: {}
+words:
+  "sát xuất": "xác suất"
+  "Sát xuất": "Xác suất"
+  "xác xuất": "xác suất"
+  "Xác xuất": "Xác suất"
 
 # Standalone single-letter mathematical variables (word-boundary matched).
 # Refine after listening to the spike samples for the chosen voice.

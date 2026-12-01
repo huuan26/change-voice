@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -11,6 +12,14 @@ import numpy as np
 import soundfile as sf
 
 from change_voice.config import ASRConfig
+
+# Common Vietnamese Whisper hallucination phrases produced during silent/music outros.
+_HALLUCINATION_RE = re.compile(
+    r"(hãy\s+subscribe|subscribe\s+cho\s+kênh|la\s+la\s+school|"
+    r"để\s+không\s+bỏ\s+lỡ\s+những\s+video|đăng\s+ký\s+kênh|"
+    r"cảm\s+ơn\s+(các\s+bạn\s+)?đã\s+(xem|theo\s+dõi))",
+    re.IGNORECASE,
+)
 
 
 def _load_audio_16k_mono(audio_path: Path) -> np.ndarray:
@@ -74,37 +83,43 @@ class Transcriber:
             "language": self.cfg.language,
             "beam_size": self.cfg.beam_size,
             "vad_filter": self.cfg.vad_filter,
+            "vad_parameters": {"min_silence_duration_ms": 400},
             "word_timestamps": True,
             "condition_on_previous_text": self.cfg.condition_on_previous_text,
+            "no_speech_threshold": 0.6,
+            "log_prob_threshold": -1.0,
+            "compression_ratio_threshold": 2.2,
+            "hallucination_silence_threshold": 1.0,
         }
         if self.cfg.initial_prompt:
             kwargs["initial_prompt"] = self.cfg.initial_prompt
 
+        # Prepend 0.4s of silence so VAD never clips words starting at t=0.0s.
+        pad_s = 0.4
         audio_16k = _load_audio_16k_mono(audio_path)
-        segments, _info = model.transcribe(audio_16k, **kwargs)
+        padded = np.concatenate([np.zeros(int(16000 * pad_s), dtype=np.float32), audio_16k])
+        segments, _info = model.transcribe(padded, **kwargs)
         words: list[Word] = []
         for seg in segments:
+            if float(getattr(seg, "no_speech_prob", 0.0)) >= 0.6:
+                continue
+            seg_text = str(getattr(seg, "text", "")).strip()
+            if not seg_text or _HALLUCINATION_RE.search(seg_text):
+                continue
             seg_words = getattr(seg, "words", None) or []
             if seg_words:
                 for item in seg_words:
                     token = str(item.word).strip()
                     if not token:
                         continue
-                    start = max(0.0, float(item.start))
-                    end = max(start, float(item.end))
+                    start = max(0.0, float(item.start) - pad_s)
+                    end = max(start, float(item.end) - pad_s)
                     prob = float(getattr(item, "probability", 1.0))
                     words.append(Word(w=token, start=start, end=end, p=prob))
             else:
-                text = str(seg.text).strip()
-                if text:
-                    words.append(
-                        Word(
-                            w=text,
-                            start=max(0.0, float(seg.start)),
-                            end=max(float(seg.start), float(seg.end)),
-                            p=1.0,
-                        )
-                    )
+                start = max(0.0, float(seg.start) - pad_s)
+                end = max(start, float(seg.end) - pad_s)
+                words.append(Word(w=seg_text, start=start, end=end, p=1.0))
         return words
 
 

@@ -12,7 +12,7 @@ import yaml
 @dataclass
 class ASRConfig:
     model: str = "large-v3"
-    cpu_model: str = "small"
+    cpu_model: str = "large-v3-turbo"
     compute_type: str = "float16"
     cpu_compute_type: str = "int8"
     language: str = "vi"

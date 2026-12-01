@@ -3,7 +3,7 @@
 
 asr:
   model: "large-v3"
-  cpu_model: "small"
+  cpu_model: "large-v3-turbo"
   compute_type: "float16"
   cpu_compute_type: "int8"
   language: "vi"
