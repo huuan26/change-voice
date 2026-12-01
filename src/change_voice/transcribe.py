@@ -7,7 +7,23 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+import soundfile as sf
+
 from change_voice.config import ASRConfig
+
+
+def _load_audio_16k_mono(audio_path: Path) -> np.ndarray:
+    """Read WAV as mono float32 at 16 kHz to bypass PyAV version incompatibilities."""
+    audio, sr = sf.read(str(audio_path), dtype="float32")
+    arr = np.asarray(audio, dtype=np.float32)
+    if arr.ndim > 1:
+        arr = arr.mean(axis=-1)
+    if sr != 16000 and arr.size > 0:
+        import soxr
+
+        arr = soxr.resample(arr, sr, 16000).astype(np.float32)
+    return np.ascontiguousarray(arr, dtype=np.float32)
 
 
 @dataclass(frozen=True)
@@ -64,7 +80,8 @@ class Transcriber:
         if self.cfg.initial_prompt:
             kwargs["initial_prompt"] = self.cfg.initial_prompt
 
-        segments, _info = model.transcribe(str(audio_path), **kwargs)
+        audio_16k = _load_audio_16k_mono(audio_path)
+        segments, _info = model.transcribe(audio_16k, **kwargs)
         words: list[Word] = []
         for seg in segments:
             seg_words = getattr(seg, "words", None) or []
